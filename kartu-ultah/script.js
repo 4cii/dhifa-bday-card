@@ -101,12 +101,20 @@ document.body.innerHTML = `
 const $ = s => document.querySelector(s);
 const stage = $('#stage');
 let scale = 1;
+
 function fit() {
-  const lebar = innerWidth < innerHeight ? 820 : 1142; // HP berdiri: zoom lebih besar
-  scale = Math.min(innerWidth / lebar, innerHeight / 808);
+  const w = document.documentElement.clientWidth;
+  const h = document.documentElement.clientHeight;
+  if (!w || !h) return;
+  const lebar = w < h ? 820 : 1142;
+  scale = Math.min(w / lebar, h / 808);
   stage.style.transform = `translate(-50%,-50%) scale(${scale})`;
 }
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit);
+addEventListener('load', fit);
+new ResizeObserver(fit).observe(document.documentElement);
+[100, 400, 1000, 2000].forEach(ms => setTimeout(fit, ms)); // jaga-jaga browser IG
+fit();
 
 // ===== Alur: tutup -> membesar -> kebuka -> kartu keluar -> surat =====
 const wait = ms => new Promise(r => setTimeout(r, ms));
